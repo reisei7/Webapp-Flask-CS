@@ -28,8 +28,19 @@
     <p class="price">Razem do zapłaty: {{ "%.2f"|format(total_price) }} zł</p>
 
     <form method="post" action="{{ url_for('clear_cart') }}">
-      <button type="submit" class="secondary">Wyczyść koszyk</button>
+      <button type="submit" class="secondary">Wyczyść koszyk</button>  
     </form>
+    <p class="price">Razem do zapłaty: {{ "%.2f"|format(total_price) }} zł</p>
+
+    <div style="display: flex; gap: 10px; align-items: center;">
+      <form method="post" action="{{ url_for('checkout') }}">
+        <button type="submit">Kup teraz</button>
+      </form>
+
+      <form method="post" action="{{ url_for('clear_cart') }}">
+        <button type="submit" class="secondary">Wyczyść cały koszyk</button>
+      </form>
+    </div>
   {% else %}
     <p>Koszyk jest pusty. Wróć do <a href="{{ url_for('index') }}">katalogu produktów</a>, aby dodać sprzęt.</p>
   {% endif %}

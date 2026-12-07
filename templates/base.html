@@ -36,6 +36,16 @@
     </header>
 
     <main>
+      {% with messages = get_flashed_messages() %}
+        {% if messages %}
+          <div style="margin-bottom: 16px;">
+            {% for msg in messages %}
+              <p class="card" style="background: #eef6ff; border-color: #0969da;">{{ msg }}</p>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
       {% block content %}{% endblock %}
     </main>
 

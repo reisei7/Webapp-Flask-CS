@@ -1,5 +1,5 @@
 import uuid
-from flask import Flask, redirect, render_template, request, session, url_for
+from flask import flash, Flask, redirect, render_template, request, session, url_for
 from models import CartItem, Product, db, seed_database
 
 app = Flask(__name__)
@@ -101,6 +101,31 @@ def remove_from_cart(item_id):
   if cart_item:
     db.session.delete(cart_item)
     db.session.commit()
+  return redirect(url_for("view_cart"))
+
+@app.post("/cart/checkout")
+def checkout():
+  sid = get_cart_session_id()
+  db_items = CartItem.query.filter_by(session_id=sid).all()
+
+  if not db_items:
+    flash("Koszyk jest pusty.")
+    return redirect(url_for("view_cart"))
+
+  for item in db_items:
+    if item.quantity > item.product.stock:
+      flash(
+          f"Za mało sztuk na stanie dla: {item.product.name} "
+          f"(dostępne: {item.product.stock})."
+      )
+      return redirect(url_for("view_cart"))
+
+  for item in db_items:
+    item.product.stock -= item.quantity
+    db.session.delete(item)
+
+  db.session.commit()
+  flash("Zakup zrealizowany — stan magazynowy został zaktualizowany.")
   return redirect(url_for("view_cart"))
 
 
