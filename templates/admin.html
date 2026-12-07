@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h1 style="margin: 0;">Panel admina</h1>
+
+    <button type="button" id="toggle-manage-btn" onclick="toggleManagePanel()">
+      Zarządzanie
+    </button>
+  </div>
+
+  <div id="manage-panel" class="card" style="display: {{ 'block' if manage_open else 'none' }}; margin-bottom: 24px; background: #f6f8fa;">
+    <h2 style="margin-top: 0;">Zarządzanie asortymentem i stanem</h2>
+
+    <form method="post" action="{{ url_for('admin_panel') }}" style="margin-bottom: 20px;">
+      <input type="hidden" name="action" value="add_product" />
+      <h3 style="margin-bottom: 10px;">Dodaj produkt testowy</h3>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <input name="name" type="text" placeholder="Nazwa produktu" required style="padding: 8px; border: 1px solid #d0d7de; border-radius: 6px;" />
+        <input name="category" type="text" placeholder="Kategoria (np. GPU)" required style="padding: 8px; border: 1px solid #d0d7de; border-radius: 6px; width: 150px;" />
+        <input name="price" type="number" step="0.01" placeholder="Cena (zł)" required style="padding: 8px; border: 1px solid #d0d7de; border-radius: 6px; width: 120px;" />
+        <input name="stock" type="number" min="0" value="5" placeholder="Stan" required style="padding: 8px; border: 1px solid #d0d7de; border-radius: 6px; width: 90px;" />
+        <input name="specs" type="text" placeholder="Krótki opis" style="padding: 8px; border: 1px solid #d0d7de; border-radius: 6px; flex: 1; min-width: 180px;" />
+        <button type="submit">Dodaj do bazy</button>
+      </div>
+    </form>
+
+    <h3 style="margin-bottom: 10px;">Szybka zmiana stanu magazynowego</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Produkt</th>
+          <th>Kategoria</th>
+          <th>Cena</th>
+          <th>Stan</th>
+          <th>Zapisz stan</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for product in products %}
+          <tr>
+            <td>{{ product.id }}</td>
+            <td>{{ product.name }}</td>
+            <td>{{ product.category }}</td>
+            <td>{{ "%.2f"|format(product.price) }} zł</td>
+            <td>
+              <form method="post" action="{{ url_for('admin_panel') }}" style="display: flex; gap: 8px; align-items: center; margin: 0;">
+                <input type="hidden" name="action" value="update_stock" />
+                <input type="hidden" name="product_id" value="{{ product.id }}" />
+                <input
+                  name="stock"
+                  type="number"
+                  min="0"
+                  value="{{ product.stock }}"
+                  style="width: 75px; padding: 6px; border: 1px solid #d0d7de; border-radius: 6px;"
+                />
+                <button type="submit">Zapisz</button>
+              </form>
+            </td>
+            <td>{{ product.stock }} szt.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    function toggleManagePanel() {
+      const panel = document.getElementById("manage-panel");
+      if (!panel) return;
+      panel.style.display = panel.style.display === "none" ? "block" : "none";
+    }
+  </script>
+{% endblock %}
