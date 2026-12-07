@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h1>Witaj na stronie we Flasku</h1>
+  <p>Ten widok renderowany jest przez szablon <code>templates/index.html</code>.</p>
+
+  {% for item in items %}
+    <article class="card">
+      <h2>{{ item.title }}</h2>
+      <p>{{ item.description }}</p>
+    </article>
+  {% endfor %}
+{% endblock %}

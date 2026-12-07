@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ page_title | default("Moja strona") }}</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 780px; margin: 40px auto; padding: 0 16px; line-height: 1.5; }
+      header, footer { border-bottom: 1px solid #ddd; padding-bottom: 12px; margin-bottom: 24px; }
+      footer { border-top: 1px solid #ddd; border-bottom: none; margin-top: 40px; padding-top: 12px; font-size: 0.9rem; color: #555; }
+      nav a { margin-right: 16px; text-decoration: none; color: #0b57d0; }
+      .card { border: 1px solid #e0e0e0; border-radius: 8px; padding: 14px; margin-bottom: 12px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a href="/">Start</a>
+      </nav>
+    </header>
+
+    <main>
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+      Zbudowano w Flask + Jinja2
+    </footer>
+  </body>
+</html>
