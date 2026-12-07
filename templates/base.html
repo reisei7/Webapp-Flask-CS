@@ -171,6 +171,7 @@
       <div class="auth-controls">
         {% if current_user %}
           <span>Zalogowany: <strong>{{ current_user.username }}</strong> ({{ current_user.role }})</span>
+          <a href="{{ url_for('auth.change_password') }}" class="btn-nav">Zmień hasło</a>
           {% if current_user.role in ["Administrator", "Kierownik", "Pracownik"] %}
             <a href="{{ url_for('admin.admin_panel') }}" class="btn-nav admin">Panel</a>
           {% endif %}

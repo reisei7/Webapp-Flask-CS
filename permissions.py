@@ -1,5 +1,5 @@
 from functools import wraps
-from flask import flash, redirect, session, url_for
+from flask import flash, redirect, render_template, request, session, url_for
 from extensions import db
 from models import User
 
@@ -7,7 +7,7 @@ STAFF_ROLES = {"Administrator", "Kierownik", "Pracownik"}
 PERMISSION_MANAGERS = {"Administrator", "Kierownik"}
 
 
-def normalize_role(role):
+def normalize_role(role: str | None) -> str:
   if not role:
     return "Gość"
   mapping = {
@@ -15,14 +15,13 @@ def normalize_role(role):
       "admin": "Administrator",
       "kierownik": "Kierownik",
       "pracownik": "Pracownik",
-      "klient": "klient",
       "gość": "Gość",
       "gosc": "Gość",
   }
   return mapping.get(role.strip().lower(), role.strip())
 
 
-def get_current_user():
+def get_current_user() -> User | None:
   user = None
   user_id = session.get("user_id")
   if user_id:
@@ -34,6 +33,9 @@ def get_current_user():
       session["user_id"] = user.id
 
   if user:
+    if not user.is_active:
+      session.clear()
+      return None
     normalized = normalize_role(user.role)
     if user.role != normalized:
       user.role = normalized
@@ -44,25 +46,38 @@ def get_current_user():
   return user
 
 
-def can_access_admin(user):
-  return bool(user and normalize_role(user.role) in STAFF_ROLES)
+def can_access_admin(user: User | None) -> bool:
+  return bool(user and user.is_active and normalize_role(user.role) in STAFF_ROLES)
 
 
-def can_manage_permissions(user):
-  return bool(user and normalize_role(user.role) in PERMISSION_MANAGERS)
+def can_manage_permissions(user: User | None) -> bool:
+  return bool(
+      user and user.is_active and normalize_role(user.role) in PERMISSION_MANAGERS
+  )
 
 
-def can_add_products(user):
-  return bool(user and normalize_role(user.role) in STAFF_ROLES)
+def can_manage_users_full(user: User | None) -> bool:
+  return bool(
+      user and user.is_active and normalize_role(user.role) == "Administrator"
+  )
+
+
+def can_add_products(user: User | None) -> bool:
+  return bool(user and user.is_active and normalize_role(user.role) in STAFF_ROLES)
 
 
 def staff_required(view_func):
   @wraps(view_func)
   def wrapper(*args, **kwargs):
     user = get_current_user()
-    if not can_access_admin(user):
-      flash("Brak uprawnień do panelu pracowniczego/administracyjnego.")
+    if not user:
+      flash("Zaloguj się, aby uzyskać dostęp.")
       return redirect(url_for("auth.login"))
+    if user.must_change_password and request.endpoint != "auth.change_password":
+      flash("Musisz zmienić hasło przed przejściem dalej.")
+      return redirect(url_for("auth.change_password"))
+    if not can_access_admin(user):
+      return render_template("403.html", current_user=user), 403
     return view_func(*args, **kwargs)
 
   return wrapper

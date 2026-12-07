@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="card" style="max-width: 520px; border-color: #cf222e;">
+    <h1 style="margin-top: 0; color: #cf222e;">403 — Brak dostępu</h1>
+    <p>Nie masz uprawnień do wyświetlenia tego zasobu lub wykonania tej akcji.</p>
+    <a href="{{ url_for('shop.index') }}" class="btn-nav dark">Wróć do katalogu</a>
+  </div>
+{% endblock %}

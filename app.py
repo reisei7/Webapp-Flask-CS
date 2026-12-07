@@ -3,10 +3,9 @@ from flask import Flask, flash, redirect, request, session, url_for
 from admin_routes import admin_bp
 from auth_routes import auth_bp
 from extensions import db
-from models import seed_database
+from models import get_or_create_settings, seed_database
+from permissions import get_current_user
 from shop_routes import shop_bp
-
-IDLE_TIMEOUT = timedelta(minutes=15)
 
 
 def create_app():
@@ -14,7 +13,6 @@ def create_app():
   app.secret_key = "dev-test-secret-key-zmien-na-produkcji"
   app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///store.db"
   app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-  app.config["PERMANENT_SESSION_LIFETIME"] = IDLE_TIMEOUT
   app.config["SESSION_COOKIE_HTTPONLY"] = True
   app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
@@ -24,8 +22,15 @@ def create_app():
     seed_database()
 
   @app.before_request
-  def enforce_session_idle_timeout():
-    if "user_id" not in session and "logged_in_user" not in session:
+  def enforce_session_and_password_state():
+    if request.endpoint == "static":
+      return None
+
+    settings = get_or_create_settings()
+    idle_delta = timedelta(minutes=max(1, settings.session_idle_minutes))
+    app.config["PERMANENT_SESSION_LIFETIME"] = idle_delta
+
+    if "user_id" not in session and "pending_2fa_user_id" not in session:
       return None
 
     now = datetime.now(timezone.utc)
@@ -36,10 +41,10 @@ def create_app():
         last_seen = datetime.fromisoformat(last_seen_raw)
         if last_seen.tzinfo is None:
           last_seen = last_seen.replace(tzinfo=timezone.utc)
-        if now - last_seen > IDLE_TIMEOUT:
+        if now - last_seen > idle_delta:
           session.clear()
-          flash("Sesja wygasła z powodu bezczynności. Zaloguj się ponownie.")
-          if request.endpoint not in {"auth.login", "auth.register", "static"}:
+          flash("Sesja wygasła z powodu bezczynności.")
+          if request.endpoint not in {"auth.login", "auth.register"}:
             return redirect(url_for("auth.login"))
           return None
       except ValueError:
@@ -48,6 +53,14 @@ def create_app():
 
     session.permanent = True
     session["last_activity"] = now.isoformat()
+
+    user = get_current_user()
+    if user and user.must_change_password:
+      allowed_endpoints = {"auth.change_password", "auth.logout"}
+      if request.endpoint not in allowed_endpoints:
+        flash("Wymagana zmiana hasła przy pierwszym logowaniu / po resecie.")
+        return redirect(url_for("auth.change_password"))
+
     return None
 
   app.register_blueprint(auth_bp)

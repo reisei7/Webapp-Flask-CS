@@ -13,6 +13,14 @@
           Uprawnienia
         </a>
       {% endif %}
+      {% if can_manage_users_full %}
+        <a href="{{ url_for('admin.admin_panel', tab='uzytkownicy') }}" class="btn-nav {{ 'dark' if active_tab == 'uzytkownicy' else 'admin' }}">
+          Użytkownicy
+        </a>
+        <a href="{{ url_for('admin.admin_panel', tab='ustawienia') }}" class="btn-nav {{ 'dark' if active_tab == 'ustawienia' else 'admin' }}">
+          Ustawienia
+        </a>
+      {% endif %}
       {% if active_tab == 'produkty' %}
         <button type="button" onclick="toggleManagePanel()">Zarządzanie</button>
       {% endif %}
@@ -76,14 +84,6 @@
   {% elif active_tab == 'uprawnienia' and can_manage_permissions %}
     <div class="card">
       <h2 style="margin-top: 0;">Zakładka Uprawnienia</h2>
-      <p style="margin-top: 0; color: #57606a;">
-        {% if current_user.role == "Administrator" %}
-          Jako <strong>Administrator</strong> możesz nadawać dowolne role każdemu kontu.
-        {% else %}
-          Jako <strong>Kierownik</strong> możesz zarządzać rolami pracowników (nadawać rolę <code>Pracownik</code> lub przywracać <code>klient</code> / <code>Gość</code>).
-        {% endif %}
-      </p>
-
       <table>
         <thead>
           <tr>
@@ -119,6 +119,123 @@
           {% endfor %}
         </tbody>
       </table>
+    </div>
+
+  {% elif active_tab == 'uzytkownicy' and can_manage_users_full %}
+    <div class="card" style="margin-bottom: 24px;">
+      <h2 style="margin-top: 0;">Dodaj użytkownika (hasło jednorazowe)</h2>
+      <form method="post" action="{{ url_for('admin.admin_panel') }}" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+        <input type="hidden" name="action" value="create_user" />
+        <input name="username" type="text" placeholder="Nowy login (min. 3 znaki)" required style="padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px;" />
+        <select name="role" style="padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px;">
+          {% for r in valid_roles %}
+            <option value="{{ r }}" {{ 'selected' if r == 'klient' else '' }}>{{ r }}</option>
+          {% endfor %}
+        </select>
+        <label style="display: inline-flex; align-items: center; gap: 6px;">
+          <input type="checkbox" name="must_change_password" value="1" checked />
+          Wymuś zmianę hasła przy 1. logowaniu
+        </label>
+        <button type="submit">Utwórz konto</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top: 0;">Lista użytkowników</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Login / Rola</th>
+            <th>Status</th>
+            <th>Akcje</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+            <tr>
+              <td>{{ u.id }}</td>
+              <td>
+                <form method="post" action="{{ url_for('admin.admin_panel') }}" style="display: flex; gap: 6px; align-items: center; margin: 0; flex-wrap: wrap;">
+                  <input type="hidden" name="action" value="edit_user" />
+                  <input type="hidden" name="user_id" value="{{ u.id }}" />
+                  <input name="username" type="text" value="{{ u.username }}" required style="padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 6px; width: 130px;" />
+                  <select name="role" style="padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 6px;">
+                    {% for r in valid_roles %}
+                      <option value="{{ r }}" {{ 'selected' if u.role == r else '' }}>{{ r }}</option>
+                    {% endfor %}
+                  </select>
+                  <button type="submit">Zapisz</button>
+                </form>
+              </td>
+              <td>
+                {{ 'Aktywne' if u.is_active else 'Zablokowane' }}
+                {% if u.must_change_password %}<br /><small>Wymagana zmiana hasła</small>{% endif %}
+              </td>
+              <td>
+                <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                  <form method="post" action="{{ url_for('admin.admin_panel') }}" style="margin: 0;">
+                    <input type="hidden" name="action" value="toggle_block_user" />
+                    <input type="hidden" name="user_id" value="{{ u.id }}" />
+                    <button type="submit" class="btn-nav dark">{{ 'Blokuj' if u.is_active else 'Odblokuj' }}</button>
+                  </form>
+
+                  <form method="post" action="{{ url_for('admin.admin_panel') }}" style="margin: 0;">
+                    <input type="hidden" name="action" value="reset_password_otp" />
+                    <input type="hidden" name="user_id" value="{{ u.id }}" />
+                    <button type="submit" class="btn-nav admin">Reset hasła (OTP)</button>
+                  </form>
+
+                  {% if u.id != current_user.id %}
+                    <form method="post" action="{{ url_for('admin.admin_panel') }}" style="margin: 0;">
+                      <input type="hidden" name="action" value="delete_user" />
+                      <input type="hidden" name="user_id" value="{{ u.id }}" />
+                      <button type="submit" class="secondary">Usuń</button>
+                    </form>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  {% elif active_tab == 'ustawienia' and can_manage_users_full %}
+    <div class="card" style="max-width: 540px;">
+      <h2 style="margin-top: 0;">Ustawienia polityki haseł i sesji</h2>
+      <form method="post" action="{{ url_for('admin.admin_panel') }}">
+        <input type="hidden" name="action" value="update_settings" />
+
+        <div style="margin-bottom: 12px;">
+          <label style="display: inline-flex; align-items: center; gap: 8px; font-weight: 600;">
+            <input type="checkbox" name="enforce_password_policy" value="1" {{ 'checked' if settings.enforce_password_policy else '' }} />
+            Włącz politykę haseł (długość i lista haseł zakazanych)
+          </label>
+        </div>
+
+        <div style="margin-bottom: 12px;">
+          <label for="password_max_age_days" style="display: block; font-weight: 600;">Ważność hasła (dni)</label>
+          <input id="password_max_age_days" name="password_max_age_days" type="number" min="1" max="3650" value="{{ settings.password_max_age_days }}" style="padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; width: 140px;" />
+        </div>
+
+        <div style="margin-bottom: 12px;">
+          <label for="session_idle_minutes" style="display: block; font-weight: 600;">Czas bezczynności sesji (minuty)</label>
+          <input id="session_idle_minutes" name="session_idle_minutes" type="number" min="1" max="1440" value="{{ settings.session_idle_minutes }}" style="padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; width: 140px;" />
+        </div>
+
+        <div style="margin-bottom: 12px;">
+          <label for="password_history_limit" style="display: block; font-weight: 600;">Liczba zapamiętywanych poprzednich haseł</label>
+          <input id="password_history_limit" name="password_history_limit" type="number" min="1" max="50" value="{{ settings.password_history_limit }}" style="padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; width: 140px;" />
+        </div>
+
+        <div style="margin-bottom: 16px;">
+          <label for="temp_password_ttl_hours" style="display: block; font-weight: 600;">Ważność hasła jednorazowego (godziny)</label>
+          <input id="temp_password_ttl_hours" name="temp_password_ttl_hours" type="number" min="1" max="720" value="{{ settings.temp_password_ttl_hours }}" style="padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; width: 140px;" />
+        </div>
+
+        <button type="submit">Zapisz ustawienia</button>
+      </form>
     </div>
   {% endif %}
 {% endblock %}
