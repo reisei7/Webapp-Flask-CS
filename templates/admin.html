@@ -129,7 +129,7 @@
         <input name="username" type="text" placeholder="Nowy login (min. 3 znaki)" required style="padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px;" />
         <select name="role" style="padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px;">
           {% for r in valid_roles %}
-            <option value="{{ r }}" {{ 'selected' if r == 'klient' else '' }}>{{ r }}</option>
+            <option value="{{ r }}" {{ 'selected' if r == 'Gość' else '' }}>{{ r }}</option>
           {% endfor %}
         </select>
         <label style="display: inline-flex; align-items: center; gap: 6px;">
@@ -210,7 +210,14 @@
         <div style="margin-bottom: 12px;">
           <label style="display: inline-flex; align-items: center; gap: 8px; font-weight: 600;">
             <input type="checkbox" name="enforce_password_policy" value="1" {{ 'checked' if settings.enforce_password_policy else '' }} />
-            Włącz politykę haseł (długość i lista haseł zakazanych)
+            Włącz politykę haseł (min. długość i lista haseł zakazanych)
+          </label>
+        </div>
+
+        <div style="margin-bottom: 12px;">
+          <label style="display: inline-flex; align-items: center; gap: 8px; font-weight: 600;">
+            <input type="checkbox" name="forbid_user_data_in_password" value="1" {{ 'checked' if settings.forbid_user_data_in_password else '' }} />
+            Zakaz używania loginu, imienia i nazwiska w haśle
           </label>
         </div>
 

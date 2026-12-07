@@ -41,6 +41,7 @@ def register():
         password,
         username=username,
         enforce_policy=settings.enforce_password_policy,
+        forbid_user_data=getattr(settings, "forbid_user_data_in_password", True),
     )
     if policy_error:
       flash(policy_error)
@@ -55,13 +56,15 @@ def register():
       return redirect(url_for("auth.register"))
 
     pw_hash = hash_password(password)
+    now = datetime.now(timezone.utc)
     new_user = User(
         username=username,
         password_hash=pw_hash,
-        role="klient",
+        role="Gość",
         is_active=True,
         must_change_password=False,
         is_temp_password=False,
+        password_changed_at=now,
     )
     db.session.add(new_user)
     db.session.flush()
@@ -73,8 +76,8 @@ def register():
     session["user_id"] = new_user.id
     session["logged_in_user"] = new_user.username
     session["user_role"] = new_user.role
-    session["last_activity"] = datetime.now(timezone.utc).isoformat()
-    flash(f"Konto '{username}' zostało utworzone (rola: klient).")
+    session["last_activity"] = now.isoformat()
+    flash(f"Konto '{username}' zostało utworzone (rola: Gość).")
     return redirect(url_for("shop.index"))
 
   return render_template(
@@ -103,6 +106,15 @@ def login():
       return redirect(url_for("auth.login"))
 
     now = datetime.now(timezone.utc)
+
+    if user.is_temp_password and user.temp_password_expires_at:
+      exp = user.temp_password_expires_at
+      if exp.tzinfo is None:
+        exp = exp.replace(tzinfo=timezone.utc)
+      if now > exp:
+        flash("Hasło jednorazowe wygasło. Skontaktuj się z administratorem.")
+        return redirect(url_for("auth.login"))
+
     normalized_role = normalize_role(user.role)
     if user.role != normalized_role:
       user.role = normalized_role
@@ -116,16 +128,6 @@ def login():
     session["last_activity"] = now.isoformat()
 
     settings = get_or_create_settings()
-    if user.is_temp_password and user.temp_password_expires_at:
-      exp = user.temp_password_expires_at
-      if exp.tzinfo is None:
-        exp = exp.replace(tzinfo=timezone.utc)
-      if now > exp:
-        user.must_change_password = True
-        db.session.commit()
-        flash("Hasło jednorazowe wygasło — ustaw nowe hasło.")
-        return redirect(url_for("auth.change_password"))
-
     if user.must_change_password:
       flash("Wymagana zmiana hasła. Podaj nowe hasło dwukrotnie.")
       return redirect(url_for("auth.change_password"))
@@ -174,10 +176,11 @@ def change_password():
       flash("Nowe hasła nie są identyczne.")
       return redirect(url_for("auth.change_password"))
 
+    history_limit = max(1, settings.password_history_limit)
     hist_entries = (
         PasswordHistory.query.filter_by(user_id=current_user.id)
-        .order_by(PasswordHistory.created_at.desc())
-        .limit(max(1, settings.password_history_limit))
+        .order_by(PasswordHistory.created_at.desc(), PasswordHistory.id.desc())
+        .limit(history_limit)
         .all()
     )
     prev_hashes = [h.password_hash for h in hist_entries]
@@ -188,22 +191,36 @@ def change_password():
         new_password,
         username=current_user.username,
         enforce_policy=settings.enforce_password_policy,
+        forbid_user_data=getattr(settings, "forbid_user_data_in_password", True),
         previous_hashes=prev_hashes,
     )
     if err:
       flash(err)
       return redirect(url_for("auth.change_password"))
 
+    now = datetime.now(timezone.utc)
     new_hash = hash_password(new_password)
     current_user.password_hash = new_hash
     current_user.must_change_password = False
     current_user.is_temp_password = False
     current_user.temp_password_expires_at = None
-    current_user.password_changed_at = datetime.now(timezone.utc)
+    current_user.password_changed_at = now
 
     db.session.add(
-        PasswordHistory(user_id=current_user.id, password_hash=new_hash)
+        PasswordHistory(
+            user_id=current_user.id, password_hash=new_hash, created_at=now
+        )
     )
+    db.session.flush()
+
+    all_hist = (
+        PasswordHistory.query.filter_by(user_id=current_user.id)
+        .order_by(PasswordHistory.created_at.desc(), PasswordHistory.id.desc())
+        .all()
+    )
+    for extra in all_hist[history_limit:]:
+      db.session.delete(extra)
+
     db.session.commit()
 
     flash("Hasło zostało pomyślnie zmienione.")

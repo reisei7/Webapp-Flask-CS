@@ -49,12 +49,20 @@ def create_app():
           return None
       except ValueError:
         session.clear()
-        return redirect(url_for("auth.login"))
+        flash("Sesja wygasła. Zaloguj się ponownie.")
+        if request.endpoint not in {"auth.login", "auth.register"}:
+          return redirect(url_for("auth.login"))
+        return None
+
+    user = get_current_user()
+    if user and not user.is_active:
+      session.clear()
+      flash("Konto zostało zablokowane.")
+      return redirect(url_for("auth.login"))
 
     session.permanent = True
     session["last_activity"] = now.isoformat()
 
-    user = get_current_user()
     if user and user.must_change_password:
       allowed_endpoints = {"auth.change_password", "auth.logout"}
       if request.endpoint not in allowed_endpoints:

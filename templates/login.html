@@ -31,14 +31,18 @@
     </form>
 
     <div style="margin-top: 16px; padding-top: 12px; border-top: 1px solid #e2e8f0; font-size: 0.9rem; color: #57606a;">
-      <strong>Konta testowe:</strong>
-      <ul style="margin: 6px 0 0; padding-left: 20px;">
-        <li><code>admin</code> / <code>admin123</code> (Administrator)</li>
-        <li><code>kierownik</code> / <code>kierownik123</code> (Kierownik)</li>
-        <li><code>pracownik</code> / <code>pracownik123</code> (Pracownik)</li>
+      <p style="margin: 0 0 8px; font-weight: 600;">Konta testowe:</p>
+      <ul style="margin: 0 0 14px; padding-left: 20px; line-height: 1.6;">
+        <li><code>admin</code> / <code>admin1234567</code> (Administrator)</li>
+        <li><code>kierownik</code> / <code>kierownik1234</code> (Kierownik)</li>
+        <li><code>pracownik1</code> / <code>niewiemjakiehaslo123</code> (Pracownik)</li>
+        <li><code>pracownik2</code> / <code>pracownik5678</code> (Pracownik)</li>
+        <li><code>gosc1</code> / <code>gosc12345678</code> (Gość)</li>
+        <li><code>gosc2</code> / <code>gosc87654321</code> (Gość)</li>
       </ul>
-      <p style="margin: 8px 0 0;">
-        Nie masz konta? <a href="{{ url_for('auth.register') }}">Załóż konto</a> (domyślna rola: <code>klient</code>).
+
+      <p style="margin: 0;">
+        Nie masz konta? <a href="{{ url_for('auth.register') }}">Załóż konto</a> (domyślna rola: <code>Gość</code>).
       </p>
     </div>
   </div>

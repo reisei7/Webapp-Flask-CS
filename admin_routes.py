@@ -100,8 +100,8 @@ def admin_panel():
       elif actor_role == "Kierownik":
         if target_current_role == "Administrator":
           flash("Kierownik nie może zmieniać roli Administratora.")
-        elif new_role not in {"Pracownik", "klient", "Gość"}:
-          flash("Kierownik może nadawać wyłącznie rolę Pracownik (lub klient/Gość).")
+        elif new_role not in {"Pracownik", "Gość"}:
+          flash("Kierownik może nadawać wyłącznie rolę Pracownik lub Gość.")
         else:
           target_user.role = new_role
           db.session.commit()
@@ -116,8 +116,7 @@ def admin_panel():
 
     if action == "create_user":
       username = request.form.get("username", "").strip()
-      role = normalize_role(request.form.get("role", "klient"))
-      force_change = request.form.get("must_change_password") == "1"
+      role = normalize_role(request.form.get("role", "Gość"))
 
       if len(username) < 3 or role not in VALID_ROLES:
         flash("Podaj poprawny login (min. 3 znaki) i rolę.")
@@ -138,7 +137,7 @@ def admin_panel():
           password_hash=otp_hash,
           role=role,
           is_active=True,
-          must_change_password=True if force_change else True,
+          must_change_password=True,
           is_temp_password=True,
           temp_password_expires_at=expires_at,
       )
@@ -156,7 +155,7 @@ def admin_panel():
     if action == "edit_user":
       target_id = request.form.get("user_id", type=int)
       new_username = request.form.get("username", "").strip()
-      new_role = normalize_role(request.form.get("role", "klient"))
+      new_role = normalize_role(request.form.get("role", "Gość"))
       target_user = db.session.get(User, target_id)
 
       if not target_user or len(new_username) < 3 or new_role not in VALID_ROLES:
@@ -234,12 +233,15 @@ def admin_panel():
 
     if action == "update_settings":
       enforce_policy = request.form.get("enforce_password_policy") == "1"
+      forbid_user_data = request.form.get("forbid_user_data_in_password") == "1"
       max_age_days = request.form.get("password_max_age_days", type=int, default=90)
       idle_minutes = request.form.get("session_idle_minutes", type=int, default=15)
       history_limit = request.form.get("password_history_limit", type=int, default=5)
-      otp_ttl_hours = request.form.get("temp_password_ttl_hours", type=int, default=24)
+      otp_ttl_hours = request.form.get("temp_password_ttl_hours", type=int, default=12)
 
       settings.enforce_password_policy = enforce_policy
+      if hasattr(settings, "forbid_user_data_in_password"):
+        settings.forbid_user_data_in_password = forbid_user_data
       settings.password_max_age_days = max(1, min(3650, max_age_days))
       settings.session_idle_minutes = max(1, min(1440, idle_minutes))
       settings.password_history_limit = max(1, min(50, history_limit))
@@ -254,7 +256,7 @@ def admin_panel():
   actor_role = normalize_role(current_user.role)
 
   if actor_role == "Kierownik":
-    allowed_roles_for_assign = ["Gość", "klient", "Pracownik"]
+    allowed_roles_for_assign = [r for r in ["Gość", "Pracownik"] if r in VALID_ROLES]
   elif actor_role == "Administrator":
     allowed_roles_for_assign = VALID_ROLES
   else:
