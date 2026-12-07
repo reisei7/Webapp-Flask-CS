@@ -1,13 +1,30 @@
 {% extends "base.html" %}
 
 {% block content %}
-  <h1>Witaj na stronie we Flasku</h1>
-  <p>Ten widok renderowany jest przez szablon <code>templates/index.html</code>.</p>
+  <h1>Podzespoły i sprzęt komputerowy</h1>
 
-  {% for item in items %}
-    <article class="card">
-      <h2>{{ item.title }}</h2>
-      <p>{{ item.description }}</p>
-    </article>
-  {% endfor %}
+  <div class="filters">
+    <a href="{{ url_for('index', category='ALL') }}" class="{{ 'active' if selected_category == 'ALL' else '' }}">Wszystkie</a>
+    {% for cat in categories %}
+      <a href="{{ url_for('index', category=cat) }}" class="{{ 'active' if selected_category == cat else '' }}">{{ cat }}</a>
+    {% endfor %}
+  </div>
+
+  <div class="grid">
+    {% for product in products %}
+      <article class="card">
+        <div>
+          <span class="category">{{ product.category }} • Dostępne: {{ product.stock }} szt.</span>
+          <h2>{{ product.name }}</h2>
+          <p>{{ product.specs }}</p>
+        </div>
+        <div>
+          <div class="price">{{ "%.2f"|format(product.price) }} zł</div>
+          <form method="post" action="{{ url_for('add_to_cart', product_id=product.id) }}">
+            <button type="submit">Dodaj do koszyka</button>
+          </form>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
 {% endblock %}

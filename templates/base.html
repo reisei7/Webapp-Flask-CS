@@ -3,20 +3,36 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{{ page_title | default("Moja strona") }}</title>
+    <title>{{ page_title | default("TechTest Store") }}</title>
     <style>
-      body { font-family: system-ui, sans-serif; max-width: 780px; margin: 40px auto; padding: 0 16px; line-height: 1.5; }
-      header, footer { border-bottom: 1px solid #ddd; padding-bottom: 12px; margin-bottom: 24px; }
-      footer { border-top: 1px solid #ddd; border-bottom: none; margin-top: 40px; padding-top: 12px; font-size: 0.9rem; color: #555; }
-      nav a { margin-right: 16px; text-decoration: none; color: #0b57d0; }
-      .card { border: 1px solid #e0e0e0; border-radius: 8px; padding: 14px; margin-bottom: 12px; }
+      body { font-family: system-ui, sans-serif; max-width: 960px; margin: 32px auto; padding: 0 16px; line-height: 1.5; background: #fafafa; color: #1f2328; }
+      header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #d0d7de; padding-bottom: 14px; margin-bottom: 24px; }
+      nav a { margin-right: 16px; text-decoration: none; color: #0969da; font-weight: 600; }
+      .badge { background: #0969da; color: #fff; padding: 2px 8px; border-radius: 999px; font-size: 0.85rem; }
+      .filters { margin-bottom: 20px; display: flex; gap: 8px; flex-wrap: wrap; }
+      .filters a { padding: 6px 12px; border: 1px solid #d0d7de; border-radius: 6px; text-decoration: none; color: #1f2328; background: #fff; font-size: 0.9rem; }
+      .filters a.active { background: #1f2328; color: #fff; border-color: #1f2328; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+      .card { background: #fff; border: 1px solid #d0d7de; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; }
+      .category { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: #57606a; font-weight: 600; }
+      .price { font-size: 1.25rem; font-weight: 700; margin: 12px 0; }
+      button { background: #1a7f37; color: #fff; border: none; border-radius: 6px; padding: 8px 14px; cursor: pointer; font-weight: 600; }
+      button:hover { background: #15692c; }
+      button.secondary { background: #cf222e; }
+      button.secondary:hover { background: #a40e26; }
+      table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #d0d7de; }
+      th, td { padding: 12px; border-bottom: 1px solid #d0d7de; text-align: left; }
+      footer { border-top: 1px solid #d0d7de; margin-top: 40px; padding-top: 14px; font-size: 0.88rem; color: #57606a; }
     </style>
   </head>
   <body>
     <header>
       <nav>
-        <a href="/">Start</a>
+        <a href="{{ url_for('index') }}">TechStore</a>
+        <a href="{{ url_for('index') }}">Katalog</a>
+        <a href="{{ url_for('view_cart') }}">Koszyk <span class="badge">{{ cart_count | default(0) }}</span></a>
       </nav>
+      <span>Środowisko testowe</span>
     </header>
 
     <main>
@@ -24,7 +40,7 @@
     </main>
 
     <footer>
-      Zbudowano w Flask + Jinja2
+      TechStore - aplikacja demonstracyjna we Flasku (dane testowe, brak prawdziwych płatności)
     </footer>
   </body>
 </html>

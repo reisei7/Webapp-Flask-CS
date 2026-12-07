@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h1>Koszyk</h1>
+
+  {% if cart_items %}
+    <table>
+      <thead>
+        <tr>
+          <th>Produkt</th>
+          <th>Cena szt.</th>
+          <th>Ilość</th>
+          <th>Suma</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in cart_items %}
+          <tr>
+            <td>{{ item.product.name }}</td>
+            <td>{{ "%.2f"|format(item.product.price) }} zł</td>
+            <td>{{ item.qty }}</td>
+            <td>{{ "%.2f"|format(item.subtotal) }} zł</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <p class="price">Razem do zapłaty: {{ "%.2f"|format(total_price) }} zł</p>
+
+    <form method="post" action="{{ url_for('clear_cart') }}">
+      <button type="submit" class="secondary">Wyczyść koszyk</button>
+    </form>
+  {% else %}
+    <p>Koszyk jest pusty. Wróć do <a href="{{ url_for('index') }}">katalogu produktów</a>, aby dodać sprzęt.</p>
+  {% endif %}
+{% endblock %}
