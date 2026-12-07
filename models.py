@@ -1,5 +1,5 @@
-from werkzeug.security import generate_password_hash
 from extensions import db
+from password_policy import hash_password
 from seed_data import INITIAL_PRODUCTS
 
 VALID_ROLES = ["Gość", "klient", "Pracownik", "Kierownik", "Administrator"]
@@ -49,7 +49,7 @@ def seed_database():
     db.session.add(
         User(
             username="admin",
-            password_hash=generate_password_hash("admin123"),
+            password_hash=hash_password("admin123"),
             role="Administrator",
         )
     )
@@ -58,7 +58,7 @@ def seed_database():
     db.session.add(
         User(
             username="kierownik",
-            password_hash=generate_password_hash("kierownik123"),
+            password_hash=hash_password("kierownik123"),
             role="Kierownik",
         )
     )
@@ -67,7 +67,7 @@ def seed_database():
     db.session.add(
         User(
             username="pracownik",
-            password_hash=generate_password_hash("pracownik123"),
+            password_hash=hash_password("pracownik123"),
             role="Pracownik",
         )
     )
