@@ -3,7 +3,7 @@
 {% block content %}
   <h1>Podzespoły i sprzęt komputerowy</h1>
 
-  <form method="get" action="{{ url_for('index') }}" style="display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;">
+  <form method="get" action="{{ url_for('shop.index') }}" style="display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;">
     {% if selected_category != "ALL" %}
       <input type="hidden" name="category" value="{{ selected_category }}" />
     {% endif %}
@@ -16,14 +16,14 @@
     />
     <button type="submit">Szukaj</button>
     {% if search_query %}
-      <a href="{{ url_for('index', category=selected_category) }}" class="btn-nav dark">Wyczyść</a>
+      <a href="{{ url_for('shop.index', category=selected_category) }}" class="btn-nav dark">Wyczyść</a>
     {% endif %}
   </form>
 
   <div class="filters">
-    <a href="{{ url_for('index', category='ALL', q=search_query) }}" class="{{ 'active' if selected_category == 'ALL' else '' }}">Wszystkie</a>
+    <a href="{{ url_for('shop.index', category='ALL', q=search_query) }}" class="{{ 'active' if selected_category == 'ALL' else '' }}">Wszystkie</a>
     {% for cat in categories %}
-      <a href="{{ url_for('index', category=cat, q=search_query) }}" class="{{ 'active' if selected_category == cat else '' }}">{{ cat }}</a>
+      <a href="{{ url_for('shop.index', category=cat, q=search_query) }}" class="{{ 'active' if selected_category == cat else '' }}">{{ cat }}</a>
     {% endfor %}
   </div>
 
@@ -38,7 +38,7 @@
         <div>
           <div class="price">{{ "%.2f"|format(product.price) }} zł</div>
           {% if product.stock > 0 %}
-            <form method="post" action="{{ url_for('add_to_cart', product_id=product.id) }}">
+            <form method="post" action="{{ url_for('shop.add_to_cart', product_id=product.id) }}">
               <button type="submit">Dodaj do koszyka</button>
             </form>
           {% else %}

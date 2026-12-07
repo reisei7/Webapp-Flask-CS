@@ -1,8 +1,6 @@
-from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import generate_password_hash
+from extensions import db
 from seed_data import INITIAL_PRODUCTS
-
-db = SQLAlchemy()
 
 VALID_ROLES = ["Gość", "klient", "Pracownik", "Kierownik", "Administrator"]
 

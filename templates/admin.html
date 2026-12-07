@@ -5,11 +5,11 @@
     <h1 style="margin: 0;">Panel ({{ current_user.role }})</h1>
 
     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-      <a href="{{ url_for('admin_panel', tab='produkty', manage=1 if manage_open else 0) }}" class="btn-nav {{ 'dark' if active_tab == 'produkty' else '' }}">
+      <a href="{{ url_for('admin.admin_panel', tab='produkty', manage=1 if manage_open else 0) }}" class="btn-nav {{ 'dark' if active_tab == 'produkty' else '' }}">
         Produkty
       </a>
       {% if can_manage_permissions %}
-        <a href="{{ url_for('admin_panel', tab='uprawnienia') }}" class="btn-nav {{ 'dark' if active_tab == 'uprawnienia' else 'admin' }}">
+        <a href="{{ url_for('admin.admin_panel', tab='uprawnienia') }}" class="btn-nav {{ 'dark' if active_tab == 'uprawnienia' else 'admin' }}">
           Uprawnienia
         </a>
       {% endif %}
@@ -22,7 +22,7 @@
   {% if active_tab == 'produkty' %}
     <div id="manage-panel" class="card" style="display: {{ 'block' if manage_open else 'none' }}; margin-bottom: 24px;">
       <h2 style="margin-top: 0;">Dodaj produkt</h2>
-      <form method="post" action="{{ url_for('admin_panel') }}" style="display: flex; gap: 10px; flex-wrap: wrap;">
+      <form method="post" action="{{ url_for('admin.admin_panel') }}" style="display: flex; gap: 10px; flex-wrap: wrap;">
         <input type="hidden" name="action" value="add_product" />
         <input name="name" type="text" placeholder="Nazwa produktu" required style="padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px;" />
         <input name="category" type="text" placeholder="Kategoria (np. GPU)" required style="padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; width: 150px;" />
@@ -53,7 +53,7 @@
             <td>{{ "%.2f"|format(product.price) }} zł</td>
             <td>{{ product.stock }} szt.</td>
             <td>
-              <form method="post" action="{{ url_for('admin_panel') }}" style="display: flex; gap: 8px; align-items: center; margin: 0;">
+              <form method="post" action="{{ url_for('admin.admin_panel') }}" style="display: flex; gap: 8px; align-items: center; margin: 0;">
                 <input type="hidden" name="action" value="update_stock" />
                 <input type="hidden" name="product_id" value="{{ product.id }}" />
                 <input name="stock" type="number" min="0" value="{{ product.stock }}" style="width: 75px; padding: 6px; border: 1px solid #cbd5e1; border-radius: 6px;" />
@@ -101,7 +101,7 @@
               <td>{{ u.role }}</td>
               <td>
                 {% if current_user.role == "Administrator" or u.role != "Administrator" %}
-                  <form method="post" action="{{ url_for('admin_panel') }}" style="display: flex; gap: 8px; align-items: center; margin: 0;">
+                  <form method="post" action="{{ url_for('admin.admin_panel') }}" style="display: flex; gap: 8px; align-items: center; margin: 0;">
                     <input type="hidden" name="action" value="assign_role" />
                     <input type="hidden" name="user_id" value="{{ u.id }}" />
                     <select name="role" style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;">

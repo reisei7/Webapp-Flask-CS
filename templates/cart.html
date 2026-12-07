@@ -27,13 +27,13 @@
 
     <p class="price">Razem do zapłaty: {{ "%.2f"|format(total_price) }} zł</p>
 
-    <form method="post" action="{{ url_for('clear_cart') }}">
+    <form method="post" action="{{ url_for('shop.clear_cart') }}">
       <button type="submit" class="secondary">Wyczyść koszyk</button>  
     </form>
     <p class="price">Razem do zapłaty: {{ "%.2f"|format(total_price) }} zł</p>
 
     <div style="display: flex; gap: 10px; align-items: center;">
-      <form method="post" action="{{ url_for('checkout') }}">
+      <form method="post" action="{{ url_for('shop.checkout') }}">
         <button type="submit">Kup teraz</button>
       </form>
 
@@ -42,6 +42,6 @@
       </form>
     </div>
   {% else %}
-    <p>Koszyk jest pusty. Wróć do <a href="{{ url_for('index') }}">katalogu produktów</a>, aby dodać sprzęt.</p>
+    <p>Koszyk jest pusty. Wróć do <a href="{{ url_for('shop.index') }}">katalogu produktów</a>, aby dodać sprzęt.</p>
   {% endif %}
 {% endblock %}

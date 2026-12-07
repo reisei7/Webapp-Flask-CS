@@ -163,23 +163,23 @@
   <body>
     <header>
       <nav>
-        <a href="{{ url_for('index') }}">TechStore</a>
-        <a href="{{ url_for('index') }}">Katalog</a>
-        <a href="{{ url_for('view_cart') }}">Koszyk <span class="badge">{{ cart_count | default(0) }}</span></a>
+        <a href="{{ url_for('shop.index') }}">TechStore</a>
+        <a href="{{ url_for('shop.index') }}">Katalog</a>
+        <a href="{{ url_for('shop.view_cart') }}">Koszyk <span class="badge">{{ cart_count | default(0) }}</span></a>
       </nav>
 
       <div class="auth-controls">
         {% if current_user %}
           <span>Zalogowany: <strong>{{ current_user.username }}</strong> ({{ current_user.role }})</span>
           {% if current_user.role in ["Administrator", "Kierownik", "Pracownik"] %}
-            <a href="{{ url_for('admin_panel') }}" class="btn-nav admin">Panel</a>
+            <a href="{{ url_for('admin.admin_panel') }}" class="btn-nav admin">Panel</a>
           {% endif %}
-          <form method="post" action="{{ url_for('logout') }}" style="display: inline; margin: 0;">
+          <form method="post" action="{{ url_for('auth.logout') }}" style="display: inline; margin: 0;">
             <button type="submit" class="btn-nav secondary">Wyloguj</button>
           </form>
         {% else %}
-          <a href="{{ url_for('register') }}" class="btn-nav">Załóż konto</a>
-          <a href="{{ url_for('login') }}" class="btn-nav dark">Logowanie</a>
+          <a href="{{ url_for('auth.register') }}" class="btn-nav">Załóż konto</a>
+          <a href="{{ url_for('auth.login') }}" class="btn-nav dark">Logowanie</a>
         {% endif %}
       </div>
     </header>

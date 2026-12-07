@@ -4,7 +4,7 @@
   <h1>Logowanie</h1>
 
   <div class="card" style="max-width: 460px;">
-    <form method="post" action="{{ url_for('login') }}">
+    <form method="post" action="{{ url_for('auth.login') }}">
       <div style="margin-bottom: 12px;">
         <label for="username" style="display: block; font-weight: 600; margin-bottom: 4px;">Login</label>
         <input
@@ -38,7 +38,7 @@
         <li><code>pracownik</code> / <code>pracownik123</code> (Pracownik)</li>
       </ul>
       <p style="margin: 8px 0 0;">
-        Nie masz konta? <a href="{{ url_for('register') }}">Załóż konto</a> (domyślna rola: <code>klient</code>).
+        Nie masz konta? <a href="{{ url_for('auth.register') }}">Załóż konto</a> (domyślna rola: <code>klient</code>).
       </p>
     </div>
   </div>
