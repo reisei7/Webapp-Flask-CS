@@ -1,117 +1,114 @@
+import uuid
 from flask import Flask, redirect, render_template, request, session, url_for
+from models import CartItem, Product, db, seed_database
 
 app = Flask(__name__)
-# Klucz wymagany do obsługi sesji (koszyka) – w wersji testowej dowolny ciąg znaków
 app.secret_key = "dev-test-secret-key-zmien-na-produkcji"
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///store.db"
+app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
-PRODUCTS = [
-    {
-        "id": 1,
-        "name": "Karta graficzna RTX 4070 Super 12GB",
-        "category": "GPU",
-        "price": 2799.00,
-        "stock": 5,
-        "specs": "12 GB GDDR6X, DLSS 3, 2x HDMI, 2x DisplayPort",
-    },
-    {
-        "id": 2,
-        "name": "Procesor AMD Ryzen 7 7800X3D",
-        "category": "CPU",
-        "price": 1649.00,
-        "stock": 8,
-        "specs": "8 rdzeni, 16 wątków, 4.2 GHz (Boost 5.0 GHz), AM5",
-    },
-    {
-        "id": 3,
-        "name": "Dysk SSD NVMe 2TB PCIe 4.0",
-        "category": "Storage",
-        "price": 549.00,
-        "stock": 14,
-        "specs": "Odczyt do 7300 MB/s, zapis do 6600 MB/s, M.2 2280",
-    },
-    {
-        "id": 4,
-        "name": "Pamięć RAM DDR5 32GB (2x16GB) 6000MHz",
-        "category": "RAM",
-        "price": 489.00,
-        "stock": 11,
-        "specs": "CL30, AMD EXPO / Intel XMP 3.0",
-    },
-    {
-        "id": 5,
-        "name": "Klawiatura mechaniczna TKL (Switch Red)",
-        "category": "Peripherals",
-        "price": 329.00,
-        "stock": 9,
-        "specs": "Hot-swap, podświetlenie RGB, USB-C",
-    },
-]
+db.init_app(app)
+
+with app.app_context():
+  seed_database()
+
+
+def get_cart_session_id():
+  if "cart_sid" not in session:
+    session["cart_sid"] = uuid.uuid4().hex
+  return session["cart_sid"]
+
+
+def get_cart_count(sid):
+  items = CartItem.query.filter_by(session_id=sid).all()
+  return sum(item.quantity for item in items)
 
 
 @app.route("/")
 def index():
+  sid = get_cart_session_id()
   selected_category = request.args.get("category", "ALL")
-  if selected_category == "ALL":
-    filtered_products = PRODUCTS
-  else:
-    filtered_products = [
-        p for p in PRODUCTS if p["category"] == selected_category
-    ]
 
-  categories = sorted({p["category"] for p in PRODUCTS})
-  cart = session.get("cart", {})
-  cart_count = sum(cart.values())
+  if selected_category == "ALL":
+    products = Product.query.all()
+  else:
+    products = Product.query.filter_by(category=selected_category).all()
+
+  categories = sorted({p.category for p in Product.query.all()})
 
   return render_template(
       "index.html",
       page_title="TechStore – Sprzęt komputerowy",
-      products=filtered_products,
+      products=products,
       categories=categories,
       selected_category=selected_category,
-      cart_count=cart_count,
+      cart_count=get_cart_count(sid),
   )
 
 
 @app.post("/cart/add/<int:product_id>")
 def add_to_cart(product_id):
-  product = next((p for p in PRODUCTS if p["id"] == product_id), None)
-  if product:
-    cart = session.get("cart", {})
-    key = str(product_id)
-    cart[key] = cart.get(key, 0) + 1
-    session["cart"] = cart
+  sid = get_cart_session_id()
+  product = db.session.get(Product, product_id)
+
+  if product and product.stock > 0:
+    cart_item = CartItem.query.filter_by(
+        session_id=sid, product_id=product_id
+    ).first()
+    if cart_item:
+      if cart_item.quantity < product.stock:
+        cart_item.quantity += 1
+    else:
+      cart_item = CartItem(
+          session_id=sid, product_id=product_id, quantity=1
+      )
+      db.session.add(cart_item)
+    db.session.commit()
+
   return redirect(request.referrer or url_for("index"))
 
 
 @app.route("/cart")
 def view_cart():
-  cart = session.get("cart", {})
+  sid = get_cart_session_id()
+  db_items = CartItem.query.filter_by(session_id=sid).all()
+
   cart_items = []
   total_price = 0.0
-
-  for key, qty in cart.items():
-    product = next((p for p in PRODUCTS if p["id"] == int(key)), None)
-    if product:
-      subtotal = product["price"] * qty
-      total_price += subtotal
-      cart_items.append({
-          "product": product,
-          "qty": qty,
-          "subtotal": subtotal,
-      })
+  for item in db_items:
+    subtotal = item.product.price * item.quantity
+    total_price += subtotal
+    cart_items.append({
+        "id": item.id,
+        "product": item.product,
+        "qty": item.quantity,
+        "subtotal": subtotal,
+    })
 
   return render_template(
       "cart.html",
       page_title="Koszyk – TechStore",
       cart_items=cart_items,
       total_price=total_price,
-      cart_count=sum(cart.values()),
+      cart_count=get_cart_count(sid),
   )
+
+
+@app.post("/cart/remove/<int:item_id>")
+def remove_from_cart(item_id):
+  sid = get_cart_session_id()
+  cart_item = CartItem.query.filter_by(id=item_id, session_id=sid).first()
+  if cart_item:
+    db.session.delete(cart_item)
+    db.session.commit()
+  return redirect(url_for("view_cart"))
 
 
 @app.post("/cart/clear")
 def clear_cart():
-  session["cart"] = {}
+  sid = get_cart_session_id()
+  CartItem.query.filter_by(session_id=sid).delete()
+  db.session.commit()
   return redirect(url_for("view_cart"))
 
 
