@@ -3,10 +3,27 @@
 {% block content %}
   <h1>Podzespoły i sprzęt komputerowy</h1>
 
+  <form method="get" action="{{ url_for('index') }}" style="display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;">
+    {% if selected_category != "ALL" %}
+      <input type="hidden" name="category" value="{{ selected_category }}" />
+    {% endif %}
+    <input
+      type="text"
+      name="q"
+      value="{{ search_query or '' }}"
+      placeholder="Szukaj produktu, kategorii lub parametrów..."
+      style="flex: 1; min-width: 220px; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff;"
+    />
+    <button type="submit">Szukaj</button>
+    {% if search_query %}
+      <a href="{{ url_for('index', category=selected_category) }}" class="btn-nav dark">Wyczyść</a>
+    {% endif %}
+  </form>
+
   <div class="filters">
-    <a href="{{ url_for('index', category='ALL') }}" class="{{ 'active' if selected_category == 'ALL' else '' }}">Wszystkie</a>
+    <a href="{{ url_for('index', category='ALL', q=search_query) }}" class="{{ 'active' if selected_category == 'ALL' else '' }}">Wszystkie</a>
     {% for cat in categories %}
-      <a href="{{ url_for('index', category=cat) }}" class="{{ 'active' if selected_category == cat else '' }}">{{ cat }}</a>
+      <a href="{{ url_for('index', category=cat, q=search_query) }}" class="{{ 'active' if selected_category == cat else '' }}">{{ cat }}</a>
     {% endfor %}
   </div>
 
@@ -20,11 +37,17 @@
         </div>
         <div>
           <div class="price">{{ "%.2f"|format(product.price) }} zł</div>
-          <form method="post" action="{{ url_for('add_to_cart', product_id=product.id) }}">
-            <button type="submit">Dodaj do koszyka</button>
-          </form>
+          {% if product.stock > 0 %}
+            <form method="post" action="{{ url_for('add_to_cart', product_id=product.id) }}">
+              <button type="submit">Dodaj do koszyka</button>
+            </form>
+          {% else %}
+            <button type="button" disabled style="background: #8c959f; cursor: not-allowed;">Brak na stanie</button>
+          {% endif %}
         </div>
       </article>
+    {% else %}
+      <p>Brak produktów spełniających kryteria wyszukiwania.</p>
     {% endfor %}
   </div>
 {% endblock %}

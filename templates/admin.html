@@ -1,31 +1,38 @@
 {% extends "base.html" %}
 
 {% block content %}
-  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-    <h1 style="margin: 0;">Panel admina</h1>
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+    <h1 style="margin: 0;">Panel ({{ current_user.role }})</h1>
 
-    <button type="button" id="toggle-manage-btn" onclick="toggleManagePanel()">
-      Zarządzanie
-    </button>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <a href="{{ url_for('admin_panel', tab='produkty', manage=1 if manage_open else 0) }}" class="btn-nav {{ 'dark' if active_tab == 'produkty' else '' }}">
+        Produkty
+      </a>
+      {% if can_manage_permissions %}
+        <a href="{{ url_for('admin_panel', tab='uprawnienia') }}" class="btn-nav {{ 'dark' if active_tab == 'uprawnienia' else 'admin' }}">
+          Uprawnienia
+        </a>
+      {% endif %}
+      {% if active_tab == 'produkty' %}
+        <button type="button" onclick="toggleManagePanel()">Zarządzanie</button>
+      {% endif %}
+    </div>
   </div>
 
-  <div id="manage-panel" class="card" style="display: {{ 'block' if manage_open else 'none' }}; margin-bottom: 24px; background: #f6f8fa;">
-    <h2 style="margin-top: 0;">Zarządzanie asortymentem i stanem</h2>
+  {% if active_tab == 'produkty' %}
+    <div id="manage-panel" class="card" style="display: {{ 'block' if manage_open else 'none' }}; margin-bottom: 24px;">
+      <h2 style="margin-top: 0;">Dodaj produkt</h2>
+      <form method="post" action="{{ url_for('admin_panel') }}" style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <input type="hidden" name="action" value="add_product" />
+        <input name="name" type="text" placeholder="Nazwa produktu" required style="padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px;" />
+        <input name="category" type="text" placeholder="Kategoria (np. GPU)" required style="padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; width: 150px;" />
+        <input name="price" type="number" step="0.01" placeholder="Cena (zł)" required style="padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; width: 120px;" />
+        <input name="stock" type="number" min="0" value="5" placeholder="Stan" required style="padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; width: 90px;" />
+        <input name="specs" type="text" placeholder="Specyfikacja" style="padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; flex: 1; min-width: 180px;" />
+        <button type="submit">Dodaj produkt</button>
+      </form>
+    </div>
 
-    <form method="post" action="{{ url_for('admin_panel') }}" style="margin-bottom: 20px;">
-      <input type="hidden" name="action" value="add_product" />
-      <h3 style="margin-bottom: 10px;">Dodaj produkt testowy</h3>
-      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-        <input name="name" type="text" placeholder="Nazwa produktu" required style="padding: 8px; border: 1px solid #d0d7de; border-radius: 6px;" />
-        <input name="category" type="text" placeholder="Kategoria (np. GPU)" required style="padding: 8px; border: 1px solid #d0d7de; border-radius: 6px; width: 150px;" />
-        <input name="price" type="number" step="0.01" placeholder="Cena (zł)" required style="padding: 8px; border: 1px solid #d0d7de; border-radius: 6px; width: 120px;" />
-        <input name="stock" type="number" min="0" value="5" placeholder="Stan" required style="padding: 8px; border: 1px solid #d0d7de; border-radius: 6px; width: 90px;" />
-        <input name="specs" type="text" placeholder="Krótki opis" style="padding: 8px; border: 1px solid #d0d7de; border-radius: 6px; flex: 1; min-width: 180px;" />
-        <button type="submit">Dodaj do bazy</button>
-      </div>
-    </form>
-
-    <h3 style="margin-bottom: 10px;">Szybka zmiana stanu magazynowego</h3>
     <table>
       <thead>
         <tr>
@@ -34,7 +41,7 @@
           <th>Kategoria</th>
           <th>Cena</th>
           <th>Stan</th>
-          <th>Zapisz stan</th>
+          <th>Zmiana stanu</th>
         </tr>
       </thead>
       <tbody>
@@ -44,32 +51,74 @@
             <td>{{ product.name }}</td>
             <td>{{ product.category }}</td>
             <td>{{ "%.2f"|format(product.price) }} zł</td>
+            <td>{{ product.stock }} szt.</td>
             <td>
               <form method="post" action="{{ url_for('admin_panel') }}" style="display: flex; gap: 8px; align-items: center; margin: 0;">
                 <input type="hidden" name="action" value="update_stock" />
                 <input type="hidden" name="product_id" value="{{ product.id }}" />
-                <input
-                  name="stock"
-                  type="number"
-                  min="0"
-                  value="{{ product.stock }}"
-                  style="width: 75px; padding: 6px; border: 1px solid #d0d7de; border-radius: 6px;"
-                />
+                <input name="stock" type="number" min="0" value="{{ product.stock }}" style="width: 75px; padding: 6px; border: 1px solid #cbd5e1; border-radius: 6px;" />
                 <button type="submit">Zapisz</button>
               </form>
             </td>
-            <td>{{ product.stock }} szt.</td>
           </tr>
         {% endfor %}
       </tbody>
     </table>
-  </div>
 
-  <script>
-    function toggleManagePanel() {
-      const panel = document.getElementById("manage-panel");
-      if (!panel) return;
-      panel.style.display = panel.style.display === "none" ? "block" : "none";
-    }
-  </script>
+    <script>
+      function toggleManagePanel() {
+        const panel = document.getElementById("manage-panel");
+        if (!panel) return;
+        panel.style.display = panel.style.display === "none" ? "block" : "none";
+      }
+    </script>
+
+  {% elif active_tab == 'uprawnienia' and can_manage_permissions %}
+    <div class="card">
+      <h2 style="margin-top: 0;">Zakładka Uprawnienia</h2>
+      <p style="margin-top: 0; color: #57606a;">
+        {% if current_user.role == "Administrator" %}
+          Jako <strong>Administrator</strong> możesz nadawać dowolne role każdemu kontu.
+        {% else %}
+          Jako <strong>Kierownik</strong> możesz zarządzać rolami pracowników (nadawać rolę <code>Pracownik</code> lub przywracać <code>klient</code> / <code>Gość</code>).
+        {% endif %}
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Użytkownik</th>
+            <th>Obecna rola</th>
+            <th>Nadaj rolę</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+            <tr>
+              <td>{{ u.id }}</td>
+              <td><strong>{{ u.username }}</strong></td>
+              <td>{{ u.role }}</td>
+              <td>
+                {% if current_user.role == "Administrator" or u.role != "Administrator" %}
+                  <form method="post" action="{{ url_for('admin_panel') }}" style="display: flex; gap: 8px; align-items: center; margin: 0;">
+                    <input type="hidden" name="action" value="assign_role" />
+                    <input type="hidden" name="user_id" value="{{ u.id }}" />
+                    <select name="role" style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;">
+                      {% for r in allowed_roles_for_assign %}
+                        <option value="{{ r }}" {{ 'selected' if u.role == r else '' }}>{{ r }}</option>
+                      {% endfor %}
+                    </select>
+                    <button type="submit">Zapisz rolę</button>
+                  </form>
+                {% else %}
+                  <span style="color: #57606a;">Brak uprawnień do zmiany</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
 {% endblock %}

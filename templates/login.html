@@ -3,7 +3,7 @@
 {% block content %}
   <h1>Logowanie</h1>
 
-  <div class="card" style="max-width: 420px;">
+  <div class="card" style="max-width: 460px;">
     <form method="post" action="{{ url_for('login') }}">
       <div style="margin-bottom: 12px;">
         <label for="username" style="display: block; font-weight: 600; margin-bottom: 4px;">Login</label>
@@ -12,7 +12,7 @@
           name="username"
           type="text"
           required
-          style="width: 100%; padding: 8px; border: 1px solid #d0d7de; border-radius: 6px; box-sizing: border-box;"
+          style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;"
         />
       </div>
 
@@ -23,15 +23,23 @@
           name="password"
           type="password"
           required
-          style="width: 100%; padding: 8px; border: 1px solid #d0d7de; border-radius: 6px; box-sizing: border-box;"
+          style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;"
         />
       </div>
 
       <button type="submit">Zaloguj się</button>
     </form>
 
-    <p style="margin-top: 14px; font-size: 0.88rem; color: #57606a;">
-      Dane testowe: login <code>admin</code>, hasło <code>test1234</code>.
-    </p>
+    <div style="margin-top: 16px; padding-top: 12px; border-top: 1px solid #e2e8f0; font-size: 0.9rem; color: #57606a;">
+      <strong>Konta testowe:</strong>
+      <ul style="margin: 6px 0 0; padding-left: 20px;">
+        <li><code>admin</code> / <code>admin123</code> (Administrator)</li>
+        <li><code>kierownik</code> / <code>kierownik123</code> (Kierownik)</li>
+        <li><code>pracownik</code> / <code>pracownik123</code> (Pracownik)</li>
+      </ul>
+      <p style="margin: 8px 0 0;">
+        Nie masz konta? <a href="{{ url_for('register') }}">Załóż konto</a> (domyślna rola: <code>klient</code>).
+      </p>
+    </div>
   </div>
 {% endblock %}

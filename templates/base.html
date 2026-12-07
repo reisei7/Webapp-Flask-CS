@@ -16,7 +16,7 @@
         padding: 32px 16px 48px;
         box-sizing: border-box;
         line-height: 1.5;
-        background: linear-gradient(150deg, #f1f5f9 0%, #cbd5e1 55%, #94a3b8 100%) fixed;
+        background: linear-gradient(155deg, #e2e8f0 0%, #94a3b8 55%, #64748b 100%) fixed;
         color: #1f2328;
       }
       header {
@@ -169,15 +169,16 @@
       </nav>
 
       <div class="auth-controls">
-        {% if session.get("logged_in_user") %}
-          <span>Zalogowany: <strong>{{ session.get("logged_in_user") }}</strong></span>
-          {% if session.get("logged_in_user") == "admin" %}
-            <a href="{{ url_for('admin_panel') }}" class="btn-nav admin">Panel admina</a>
+        {% if current_user %}
+          <span>Zalogowany: <strong>{{ current_user.username }}</strong> ({{ current_user.role }})</span>
+          {% if current_user.role in ["Administrator", "Kierownik", "Pracownik"] %}
+            <a href="{{ url_for('admin_panel') }}" class="btn-nav admin">Panel</a>
           {% endif %}
           <form method="post" action="{{ url_for('logout') }}" style="display: inline; margin: 0;">
             <button type="submit" class="btn-nav secondary">Wyloguj</button>
           </form>
         {% else %}
+          <a href="{{ url_for('register') }}" class="btn-nav">Załóż konto</a>
           <a href="{{ url_for('login') }}" class="btn-nav dark">Logowanie</a>
         {% endif %}
       </div>

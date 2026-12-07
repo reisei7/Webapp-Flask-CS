@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h1>Załóż konto</h1>
+
+  <div class="card" style="max-width: 440px;">
+    <form method="post" action="{{ url_for('register') }}">
+      <div style="margin-bottom: 12px;">
+        <label for="username" style="display: block; font-weight: 600; margin-bottom: 4px;">Login</label>
+        <input
+          id="username"
+          name="username"
+          type="text"
+          required
+          style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;"
+        />
+      </div>
+
+      <div style="margin-bottom: 12px;">
+        <label for="password" style="display: block; font-weight: 600; margin-bottom: 4px;">Hasło</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          required
+          style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;"
+        />
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label for="confirm_password" style="display: block; font-weight: 600; margin-bottom: 4px;">Powtórz hasło</label>
+        <input
+          id="confirm_password"
+          name="confirm_password"
+          type="password"
+          required
+          style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;"
+        />
+      </div>
+
+      <button type="submit">Utwórz konto (domyślnie: klient)</button>
+    </form>
+  </div>
+{% endblock %}
